@@ -1,9 +1,29 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "lumafern-bio-demo",
-  "compatibility_date": "2026-12-13",
-  "workers_dev": true,
-  "assets": {
-    "directory": "./dist"
-  }
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "lumafern-bio-demo",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-12-13",
+	"workers_dev": true,
+  "vars": {
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGtk8t-UDn89ICik",
+    "TURNSTILE_HOSTNAME": "lumafern-bio-demo.seo-ave.workers.dev",
+    "CONTACT_FROM": "Lumafern Bio Demo <onboarding@resend.dev>"
+  },
+  "d1_databases": [
+    {
+      "binding": "CONTACT_DB",
+      "database_name": "lumafern-bio-contact",
+      "database_id": "0e6bb0cb-fd02-4a80-9002-e116c03e4eee"
+    }
+  ],
+	"assets": {
+		"directory": "./dist"
+	},
+	"d1_databases": [
+		{
+			"binding": "CONTACT_DB",
+			"database_name": "lumafern-bio-contact",
+			"database_id": "0e6bb0cb-fd02-4a80-9002-e116c03e4eee"
+		}
+	]
 }

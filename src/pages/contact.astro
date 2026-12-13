@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Contact · Lumafern Bio</title>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async></script>
+  </head>
+  <body>
+    <main>
+      <p><a href="/">Lumafern Bio</a> · Demo site · Fictional company</p>
+      <h1>Get in touch.</h1>
+      <p>This is a demo form. Use a fictional name, an email such as visitor@example.com, and a sample message.</p>
+      <form id="contact-form" action="/api/contact" method="post">
+        <label for="name">Name</label>
+        <input id="name" name="name" maxlength="100" required />
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" maxlength="254" required />
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="5" maxlength="3000" required></textarea>
+        <div class="consent">
+          <input id="consent" name="consent" type="checkbox" value="yes" required />
+          <label for="consent">I agree to the processing described in the <a href="/privacy/">draft Privacy Policy</a>.</label>
+        </div>
+        <div id="contact-spam-check"></div>
+        <button type="submit" disabled>Send sample message</button>
+      </form>
+      <p id="contact-status" role="status" aria-live="polite">Loading the demo form…</p>
+      <noscript><p>Enable JavaScript to use the demo form.</p></noscript>
+    </main>
+  </body>
+</html>
+
+<script>
+  type Turnstile = {
+    render(selector: string, options: {
+      sitekey: string;
+      callback: () => void;
+      'expired-callback': () => void;
+      'error-callback': () => void;
+    }): string;
+    reset(widget: string): void;
+  };
+
+  const browser = window as Window & { turnstile?: Turnstile };
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const button = form.querySelector<HTMLButtonElement>('button')!;
+  const status = document.querySelector<HTMLElement>('#contact-status')!;
+  let widgetId: string;
+  let submitting = false;
+
+  try {
+    const response = await fetch('/api/contact');
+    if (!response.ok) throw new Error('The demo form is currently unavailable.');
+    const { siteKey } = await response.json();
+    const deadline = Date.now() + 10_000;
+    while (!browser.turnstile && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    if (!browser.turnstile) throw new Error('The spam check could not load. Reload to try again.');
+
+    widgetId = browser.turnstile.render('#contact-spam-check', {
+      sitekey: siteKey,
+      callback: () => { button.disabled = submitting; },
+      'expired-callback': () => { button.disabled = true; },
+      'error-callback': () => {
+        button.disabled = true;
+        status.textContent = 'The spam check could not load. Reload to try again.';
+      },
+    });
+    status.textContent = '';
+  } catch (error) {
+    status.textContent = error instanceof Error ? error.message : 'The demo form could not load.';
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submitting || button.disabled) return;
+
+    submitting = true;
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const body = new URLSearchParams();
+      for (const [key, value] of new FormData(form)) {
+        if (typeof value === 'string') body.set(key, value);
+      }
+      const response = await fetch(form.action, { method: 'POST', body });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+
+      form.reset();
+      status.textContent = result.notificationAccepted
+        ? `Sample message saved. Reference ${result.id}.`
+        : `Sample message saved. The email notification failed. Reference ${result.id}.`;
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'The submission could not be confirmed.';
+    } finally {
+      submitting = false;
+      browser.turnstile?.reset(widgetId);
+    }
+  });
+</script>
+
+<style>
+  body { margin: 0; padding: 2rem 1.25rem; background: #f5faf9; color: #14313a; font: 1rem / 1.6 system-ui, sans-serif; }
+  main { max-width: 64ch; margin: 0 auto; }
+  form { display: grid; gap: 0.6rem; margin-top: 1.5rem; }
+  a { color: #065467; }
+  input, textarea, button { font: inherit; }
+  input:not([type='checkbox']), textarea { padding: 0.55rem; border: 1px solid #698681; border-radius: 0.25rem; }
+  button { justify-self: start; padding: 0.55rem 0.95rem; border: 0; border-radius: 0.25rem; background: #145a5a; color: white; }
+  button:disabled { opacity: 0.6; }
+  .consent { display: flex; align-items: baseline; gap: 0.4rem; margin: 0.5rem 0; }
+</style>
