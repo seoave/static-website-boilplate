@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from '../components/SectionHeading.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { settings } from '../lib/site';
+
+const section = settings.sections.publications;
+const notes = (await getCollection('publications')).map(({ data }) => data)
+  .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
+---
+
+<SiteLayout title="Publications" description={section?.seoDescription ?? section?.intro}>
+  <section class="frame page-section editorial">
+    <SectionHeading title="Publications" intro={section?.intro} />
+    <div class="entries">
+      {notes.map(({ title, authors, year, journal, summary, doi, url }) => {
+        const link = doi ? `https://doi.org/${encodeURIComponent(doi).replace(/%2F/g, '/')}` : url;
+        return <article>
+          <p class="metadata">{year} · Fictional research note{journal && ` · ${journal}`}</p>
+          <h2>{title}</h2>
+          <p>{authors.join(', ')}</p>
+          {summary && <p>{summary.replace(/^Fictional research note\.\s*/, '')}</p>}
+          {link && <a class="text-link" href={link} aria-label={`Read ${title}`}>Read the publication</a>}
+        </article>;
+      })}
+    </div>
+  </section>
+</SiteLayout>

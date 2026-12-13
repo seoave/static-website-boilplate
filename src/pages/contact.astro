@@ -1,18 +1,28 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>Contact · Lumafern Bio</title>
-    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async></script>
-  </head>
-  <body>
-    <main>
-      <p><a href="/">Lumafern Bio</a> · Demo site · Fictional company</p>
-      <h1>Get in touch.</h1>
-      <p>This is a demo form. Use a fictional name, an email such as visitor@example.com, and a sample message.</p>
-      <form id="contact-form" action="/api/contact" method="post">
+---
+import SectionHeading from '../components/SectionHeading.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { contact } from '../lib/site';
+
+const phoneLink = contact.phone?.replace(/[^\d+]/g, '');
+---
+
+<SiteLayout title="Contact" description={contact.intro} noindex>
+  <script is:inline slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async></script>
+  <section class="contact-section">
+    <div class="frame page-section editorial">
+      <div>
+        <SectionHeading title={contact.heading} intro={contact.intro} />
+        {(contact.publicEmails.length > 0 || contact.phone || contact.addresses.length > 0) && <div class="contact-details">
+          {contact.publicEmails.map(({ label, email }) => (
+            <p>{label} <a class="text-link" href={`mailto:${email}`}>{email}</a></p>
+          ))}
+          {contact.phone && <p>{phoneLink ? <a class="text-link" href={`tel:${phoneLink}`}>{contact.phone}</a> : contact.phone}</p>}
+          {contact.addresses.map(({ label, address, mapUrl }) => (
+            <address><strong>{label}</strong><br />{address}{mapUrl && <><br /><a class="text-link" href={mapUrl}>View map</a></>}</address>
+          ))}
+        </div>}
+      </div>
+      <form class="contact-form" id="contact-form" action="/api/contact" method="post">
         <label for="name">Name</label>
         <input id="name" name="name" maxlength="100" required />
         <label for="email">Email</label>
@@ -21,21 +31,22 @@
         <textarea id="message" name="message" rows="5" maxlength="3000" required></textarea>
         <div class="consent">
           <input id="consent" name="consent" type="checkbox" value="yes" required />
-          <label for="consent">I agree to the processing described in the <a href="/privacy/">draft Privacy Policy</a>.</label>
+          <label for="consent">I agree to the processing described in the <a class="text-link" href="/privacy/">draft Privacy Policy</a>.</label>
         </div>
         <div id="contact-spam-check"></div>
-        <button type="submit" disabled>Send sample message</button>
+        <button class="button" type="submit" disabled>Send sample message <span aria-hidden="true">↗</span></button>
+        <p class="form-status" id="contact-status" role="status">Loading the demo form…</p>
+        <noscript><p>Enable JavaScript to use the demo form.</p></noscript>
       </form>
-      <p id="contact-status" role="status" aria-live="polite">Loading the demo form…</p>
-      <noscript><p>Enable JavaScript to use the demo form.</p></noscript>
-    </main>
-  </body>
-</html>
+    </div>
+  </section>
+</SiteLayout>
 
 <script>
   type Turnstile = {
     render(selector: string, options: {
       sitekey: string;
+      size: 'flexible' | 'compact';
       callback: () => void;
       'expired-callback': () => void;
       'error-callback': () => void;
@@ -62,6 +73,7 @@
 
     widgetId = browser.turnstile.render('#contact-spam-check', {
       sitekey: siteKey,
+      size: form.clientWidth < 300 ? 'compact' : 'flexible',
       callback: () => { button.disabled = submitting; },
       'expired-callback': () => { button.disabled = true; },
       'error-callback': () => {
@@ -102,15 +114,3 @@
     }
   });
 </script>
-
-<style>
-  body { margin: 0; padding: 2rem 1.25rem; background: #f5faf9; color: #14313a; font: 1rem / 1.6 system-ui, sans-serif; }
-  main { max-width: 64ch; margin: 0 auto; }
-  form { display: grid; gap: 0.6rem; margin-top: 1.5rem; }
-  a { color: #065467; }
-  input, textarea, button { font: inherit; }
-  input:not([type='checkbox']), textarea { padding: 0.55rem; border: 1px solid #698681; border-radius: 0.25rem; }
-  button { justify-self: start; padding: 0.55rem 0.95rem; border: 0; border-radius: 0.25rem; background: #145a5a; color: white; }
-  button:disabled { opacity: 0.6; }
-  .consent { display: flex; align-items: baseline; gap: 0.4rem; margin: 0.5rem 0; }
-</style>

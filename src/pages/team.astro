@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from '../components/SectionHeading.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { compareOrder, settings } from '../lib/site';
+
+const section = settings.sections.team;
+const groups = { leadership: 'Leadership', board: 'Board', 'scientific-advisors': 'Scientific Advisors' };
+const groupOrder = Object.keys(groups);
+const people = (await getCollection('team')).map(({ data }) => data).sort((a, b) =>
+  groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) || compareOrder(a, b) || a.name.localeCompare(b.name));
+---
+
+<SiteLayout title="Team" description={section?.seoDescription ?? section?.intro}>
+  <section class="team-section">
+    <div class="frame page-section">
+      <SectionHeading title="Team" intro={section?.intro} />
+      <div class="people">
+        {people.map(({ photo, name, group, role, bio, linkedinUrl }) => (
+          <article>
+            {photo && <img src={photo.src} alt={photo.alt} loading="lazy" />}
+            <p class="metadata">{groups[group]}</p>
+            <h2>{name}</h2>
+            <p class="role">{role}</p>
+            <p class="person-bio">{bio}</p>
+            {linkedinUrl && <a class="text-link" href={linkedinUrl} aria-label={`LinkedIn profile for ${name}`}>LinkedIn</a>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</SiteLayout>

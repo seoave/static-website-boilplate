@@ -2,14 +2,287 @@ settings:
   content:
     merge: true
 
+media:
+  input: public/images
+  output: /images
+  extensions: [avif, jpg, jpeg, png, webp]
+
+components:
+  picture:
+    type: object
+    fields:
+      - { name: src, label: Image, type: image }
+      - { name: alt, label: Alternative text, type: string }
+  section-copy:
+    type: object
+    fields:
+      - { name: intro, label: Introduction, type: text }
+      - { name: seoDescription, label: SEO description, type: text }
+
 content:
+  - name: settings
+    label: Site settings
+    type: file
+    path: src/content/settings.json
+    operations: false
+    fields:
+      - { name: name, label: Company name, type: string, required: true }
+      - { name: demoNotice, label: Demo notice, type: string, required: true }
+      - { name: siteUrl, label: Canonical site URL, type: string, required: true }
+      - name: language
+        label: Language
+        type: select
+        required: true
+        options: { values: [{ value: en, label: English }] }
+      - { name: logo, label: Logo, component: picture }
+      - name: colors
+        label: Brand colors
+        type: object
+        fields:
+          - { name: primary, label: Primary hex color, type: string }
+          - { name: accent, label: Accent hex color, type: string }
+          - { name: background, label: Background hex color, type: string }
+          - { name: text, label: Text hex color, type: string }
+      - name: socialLinks
+        label: Social links
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string, required: true }
+          - { name: url, label: URL, type: string, required: true }
+      - { name: defaultSeoDescription, label: Default SEO description, type: text, required: true }
+      - { name: shareImage, label: Sharing image, component: picture }
+      - name: sections
+        label: Section introductions and SEO
+        type: object
+        fields:
+          - { name: pipeline, label: Pipeline, component: section-copy }
+          - { name: team, label: Team, component: section-copy }
+          - { name: publications, label: Publications, component: section-copy }
+          - { name: news, label: News, component: section-copy }
+          - { name: partners, label: Partners, component: section-copy }
+      - name: legal
+        label: Legal pages
+        type: object
+        fields:
+          - { name: noticeEnabled, label: Publish Legal Notice, type: boolean, default: false }
+          - { name: termsEnabled, label: Publish Terms, type: boolean, default: false }
+      - name: cookies
+        label: Cookies
+        type: object
+        fields:
+          - { name: bannerEnabled, label: Show cookie banner, type: boolean, default: false }
+          - { name: policyEnabled, label: Publish Cookie Policy, type: boolean, default: false }
+
   - name: home
     label: Home
     type: file
     path: src/content/home.json
     operations: false
     fields:
-      - name: heading
-        label: Heading
-        type: string
+      - { name: heading, label: Heading, type: string, required: true }
+      - { name: headingEmphasis, label: Italic words at the end of the heading, type: string }
+      - { name: description, label: Introduction, type: text, required: true }
+      - { name: mission, label: Mission, type: text, required: true }
+      - { name: heroImage, label: Hero illustration, component: picture }
+      - { name: heroCaption, label: Illustration caption, type: string }
+      - name: metrics
+        label: Metrics
+        type: object
         required: true
+        list: { min: 3, max: 4 }
+        fields:
+          - name: source
+            label: Collection
+            type: select
+            required: true
+            options:
+              values:
+                - { value: pipeline, label: Pipeline }
+                - { value: team, label: Team }
+                - { value: publications, label: Publications }
+          - { name: label, label: Label, type: string, required: true }
+
+  - name: pipeline
+    label: Pipeline
+    type: collection
+    path: src/content/pipeline
+    format: json
+    filename: '{fields.code}.json'
+    subfolders: false
+    view: { fields: [code, name, stage] }
+    fields:
+      - { name: code, label: Program code, type: string, required: true }
+      - { name: name, label: Name, type: string, required: true }
+      - { name: indication, label: Research focus, type: string }
+      - { name: modality, label: Program type, type: string }
+      - name: stage
+        label: Stage
+        type: select
+        required: true
+        options:
+          values:
+            - { value: discovery, label: Discovery }
+            - { value: preclinical, label: Preclinical }
+            - { value: phase-1, label: Phase 1 }
+            - { value: phase-2, label: Phase 2 }
+            - { value: phase-3, label: Phase 3 }
+      - { name: description, label: Description, type: text, required: true }
+      - { name: sortOrder, label: Sort order, type: number, options: { step: 1 } }
+
+  - name: team
+    label: Team
+    type: collection
+    path: src/content/team
+    format: json
+    filename: '{fields.name}.json'
+    subfolders: false
+    view: { fields: [name, role, group] }
+    fields:
+      - { name: name, label: Name, type: string, required: true }
+      - { name: role, label: Role, type: string, required: true }
+      - name: group
+        label: Group
+        type: select
+        required: true
+        options:
+          values:
+            - { value: leadership, label: Leadership }
+            - { value: board, label: Board }
+            - { value: scientific-advisors, label: Scientific Advisors }
+      - { name: bio, label: Biography, type: text, required: true }
+      - { name: photo, label: Portrait, component: picture }
+      - { name: linkedinUrl, label: LinkedIn URL, type: string }
+      - { name: sortOrder, label: Sort order, type: number, options: { step: 1 } }
+
+  - name: publications
+    label: Publications
+    type: collection
+    path: src/content/publications
+    format: json
+    filename: '{fields.title}.json'
+    subfolders: false
+    view: { fields: [title, year] }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: authors, label: Authors, type: string, required: true, list: { min: 1 } }
+      - { name: year, label: Year, type: number, required: true, options: { min: 1000, max: 9999, step: 1 } }
+      - { name: journal, label: Journal, type: string }
+      - { name: summary, label: Summary, type: text }
+      - { name: doi, label: DOI, type: string }
+      - { name: url, label: Publication URL, type: string }
+
+  - name: news
+    label: News
+    type: collection
+    path: src/content/news
+    format: yaml-frontmatter
+    filename: '{fields.title}.md'
+    subfolders: false
+    operations: { rename: false }
+    view: { fields: [title, date, type] }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - name: type
+        label: Type
+        type: select
+        required: true
+        options:
+          values:
+            - { value: news, label: News }
+            - { value: press-release, label: Press release }
+      - { name: summary, label: Summary, type: text }
+      - { name: body, label: Text, type: rich-text, required: true }
+
+  - name: partners
+    label: Partners
+    type: collection
+    path: src/content/partners
+    format: json
+    filename: '{fields.name}.json'
+    subfolders: false
+    view: { fields: [name, type] }
+    fields:
+      - { name: name, label: Name, type: string, required: true }
+      - name: type
+        label: Relationship
+        type: select
+        required: true
+        options:
+          values:
+            - { value: partner, label: Research partner }
+            - { value: investor, label: Investor }
+      - { name: logo, label: Wordmark, component: picture }
+      - { name: url, label: Website URL, type: string }
+      - { name: sortOrder, label: Sort order, type: number, options: { step: 1 } }
+
+  - name: contact
+    label: Contact
+    type: file
+    path: src/content/contact.json
+    operations: false
+    fields:
+      - { name: heading, label: Heading, type: string, required: true }
+      - { name: intro, label: Introduction, type: text, required: true }
+      - name: publicEmails
+        label: Public email addresses
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string, required: true }
+          - { name: email, label: Email address, type: string, required: true }
+      - { name: phone, label: Public phone number, type: string }
+      - name: addresses
+        label: Public addresses
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string, required: true }
+          - { name: address, label: Address, type: text, required: true }
+          - { name: mapUrl, label: Map URL, type: string }
+
+  - name: legal
+    label: Legal
+    type: group
+    items:
+      - name: privacy
+        label: Privacy Policy
+        type: file
+        path: src/content/legal/privacy.md
+        operations: false
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: description, label: SEO description, type: text }
+          - { name: updatedOn, label: Last updated, type: date, default: '', options: { format: yyyy-MM-dd } }
+          - { name: body, label: Draft text, type: rich-text, required: true }
+      - name: notice
+        label: Legal Notice
+        type: file
+        path: src/content/legal/notice.md
+        operations: { delete: false }
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: description, label: SEO description, type: text }
+          - { name: updatedOn, label: Last updated, type: date, default: '', options: { format: yyyy-MM-dd } }
+          - { name: body, label: Draft text, type: rich-text, required: true }
+      - name: cookies
+        label: Cookie Policy
+        type: file
+        path: src/content/legal/cookies.md
+        operations: { delete: false }
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: description, label: SEO description, type: text }
+          - { name: updatedOn, label: Last updated, type: date, default: '', options: { format: yyyy-MM-dd } }
+          - { name: body, label: Draft text, type: rich-text, required: true }
+      - name: terms
+        label: Terms
+        type: file
+        path: src/content/legal/terms.md
+        operations: { delete: false }
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: description, label: SEO description, type: text }
+          - { name: updatedOn, label: Last updated, type: date, default: '', options: { format: yyyy-MM-dd } }
+          - { name: body, label: Draft text, type: rich-text, required: true }

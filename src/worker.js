@@ -2,7 +2,10 @@ const consentVersion = 'demo-1';
 const maxBodyBytes = 32_768;
 
 function json(body, status = 200) {
-  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+  return Response.json(body, {
+    status,
+    headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+  });
 }
 
 async function readSubmission(request) {

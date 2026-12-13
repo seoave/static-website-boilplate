@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from '../components/SectionHeading.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { compareOrder, settings } from '../lib/site';
+
+const section = settings.sections.partners;
+const types = { partner: 'Research partner', investor: 'Investor' };
+const typeOrder = Object.keys(types);
+const partners = (await getCollection('partners')).map(({ data }) => data).sort((a, b) =>
+  typeOrder.indexOf(a.type) - typeOrder.indexOf(b.type) || compareOrder(a, b) || a.name.localeCompare(b.name));
+---
+
+<SiteLayout title="Partners" description={section?.seoDescription ?? section?.intro}>
+  <section class="frame page-section editorial">
+    <SectionHeading title="Partners" intro={section?.intro} />
+    <div class="two-column partner-list">
+      {partners.map(({ name, type, logo, url }) => (
+        <article>
+          <p class="metadata">{types[type]}</p>
+          {logo ? <img src={logo.src} alt={logo.alt || name} loading="lazy" /> : <h2>{name}</h2>}
+          {url && <a class="text-link" href={url} aria-label={`Visit ${name}`}>Visit website</a>}
+        </article>
+      ))}
+    </div>
+  </section>
+</SiteLayout>

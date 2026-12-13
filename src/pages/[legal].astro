@@ -1,0 +1,25 @@
+---
+import { getEntry, render } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { englishDate, legalPages } from '../lib/site';
+
+export async function getStaticPaths() {
+  return Promise.all(legalPages.map(async ({ slug, id, title }) => {
+    const entry = await getEntry('legal', id);
+    if (!entry?.body?.trim()) throw new Error(`${title} is enabled but its content is missing or empty.`);
+    return { params: { legal: slug }, props: { entry } };
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, updatedOn } = entry.data;
+---
+
+<SiteLayout title={title} description={description} noindex>
+  <article class="frame page-section legal-article">
+    <h1 class="page-title">{title}</h1>
+    {updatedOn && <p class="metadata">Updated <time datetime={updatedOn}>{englishDate(updatedOn)}</time></p>}
+    <div class="prose"><Content /></div>
+  </article>
+</SiteLayout>

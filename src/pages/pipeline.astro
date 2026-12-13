@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from '../components/SectionHeading.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { compareOrder, settings } from '../lib/site';
+
+const section = settings.sections.pipeline;
+const entries = (await getCollection('pipeline')).map(({ data }) => data)
+  .sort((a, b) => compareOrder(a, b) || a.code.localeCompare(b.code));
+if (new Set(entries.map(({ code }) => code.toLowerCase())).size !== entries.length) {
+  throw new Error('Pipeline program codes must be unique.');
+}
+const stages = { discovery: 'Discovery', preclinical: 'Preclinical', 'phase-1': 'Phase 1', 'phase-2': 'Phase 2', 'phase-3': 'Phase 3' };
+---
+
+<SiteLayout title="Pipeline" description={section?.seoDescription ?? section?.intro}>
+  <section class="frame page-section">
+    <SectionHeading title="Research pipeline" intro={section?.intro} />
+    <div class="two-column">
+      {entries.map(({ code, name, stage, description, indication, modality }) => (
+        <article class="program">
+          <div class="program-meta"><span>{code}</span><span class="stage">{stages[stage]}</span></div>
+          <h2>{name}</h2>
+          <p>{description}</p>
+          {(indication || modality) && <dl>
+            {indication && <div><dt>Research focus</dt><dd>{indication}</dd></div>}
+            {modality && <div><dt>Program type</dt><dd>{modality}</dd></div>}
+          </dl>}
+        </article>
+      ))}
+    </div>
+  </section>
+</SiteLayout>

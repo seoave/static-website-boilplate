@@ -1,0 +1,9 @@
+{
+  "code": "LFB-02",
+  "name": "Tissue Repair Signals",
+  "indication": "Tissue repair",
+  "modality": "Exploratory research",
+  "stage": "discovery",
+  "description": "This fictional program considers how communication between cells might shape tissue recovery after injury. The example presents an open research question at the discovery stage.",
+  "sortOrder": 20
+}

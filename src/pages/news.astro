@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+import SectionHeading from '../components/SectionHeading.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { englishDate, settings } from '../lib/site';
+
+const section = settings.sections.news;
+const entries = (await getCollection('news'))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id));
+const articles = await Promise.all(entries.map(async (entry) => {
+  if (!entry.body?.trim()) throw new Error(`News entry "${entry.id}" needs a body.`);
+  return { ...entry, ...await render(entry) };
+}));
+---
+
+<SiteLayout title="News" description={section?.seoDescription ?? section?.intro}>
+  <section class="frame page-section editorial">
+    <SectionHeading title="News" intro={section?.intro} />
+    <div class="entries">
+      {articles.map(({ id, data, Content }) => (
+        <article id={id} class="news-entry">
+          <details>
+            <summary>
+              <span class="metadata"><time datetime={data.date}>{englishDate(data.date)}</time> · {data.type === 'press-release' ? 'Press release' : 'News'}</span>
+              <span class="entry-title">{data.title}</span>
+              {data.summary && <span class="entry-summary">{data.summary}</span>}
+            </summary>
+            <div class="prose"><Content /></div>
+          </details>
+        </article>
+      ))}
+    </div>
+  </section>
+  <script>
+    function openLinkedStory() {
+      const story = document.getElementById(location.hash.slice(1));
+      const details = story?.querySelector('details');
+      if (details) details.open = true;
+    }
+    openLinkedStory();
+    window.addEventListener('hashchange', openLinkedStory);
+  </script>
+</SiteLayout>

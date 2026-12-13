@@ -1,0 +1,11 @@
+---
+import { settings } from '../lib/site';
+
+const hasBioSuffix = settings.name.endsWith(' Bio');
+---
+
+<a class="brand" href="/">
+  {settings.logo
+    ? <img src={settings.logo.src} alt={settings.logo.alt || settings.name} />
+    : hasBioSuffix ? <>{settings.name.slice(0, -4)} <span>Bio</span></> : settings.name}
+</a>

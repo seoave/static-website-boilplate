@@ -1,6 +1,16 @@
 {
-  "name": "Lumafern Bio",
-  "demoNotice": "Demo site · Fictional company",
   "description": "Lumafern Bio is a fictional research company exploring how cells respond to stress.",
-  "heading": "Exploring how cells respond to stress.+"
+  "heading": "Exploring how cells respond to stress.",
+  "headingEmphasis": "respond to stress.",
+  "mission": "Our fictional company explores how cells adapt to stress and what helps tissues recover. Its sample programs show how an early research team might communicate the scope and limits of discovery work.",
+  "heroImage": {
+    "src": "/images/cellular-stress-hero.webp",
+    "alt": "Microscopy-inspired illustration of translucent blue and green cell-like forms."
+  },
+  "heroCaption": "Microscopy-inspired illustration",
+  "metrics": [
+    { "source": "pipeline", "label": "Sample programs" },
+    { "source": "team", "label": "Fictional team profiles" },
+    { "source": "publications", "label": "Fictional research notes" }
+  ]
 }
