@@ -4,6 +4,7 @@
 	"main": "src/worker.js",
 	"compatibility_date": "2026-12-13",
 	"workers_dev": true,
+  "keep_vars": true,
   "vars": {
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGtk8t-UDn89ICik",
     "TURNSTILE_HOSTNAME": "lumafern-bio-demo.seo-ave.workers.dev",
