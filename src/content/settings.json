@@ -3,20 +3,39 @@
   "demoNotice": "Demo site · Fictional company",
   "siteUrl": "https://lumafern-bio-demo.seo-ave.workers.dev/",
   "language": "en",
+  "logo": {},
   "colors": {
     "primary": "#15574D",
     "accent": "#DBE8B4",
     "background": "#F7F7F0",
     "text": "#172D29"
   },
+  "socialLinks": [],
   "defaultSeoDescription": "An English-language demo for Lumafern Bio, a fictional biotech company exploring cell health and tissue repair.",
+  "shareImage": {},
   "sections": {
-    "pipeline": { "intro": "Two fictional discovery programs illustrate how Lumafern Bio might present its research questions and the stage of each program." },
-    "team": { "intro": "Meet the fictional people behind Lumafern Bio, from company leadership and board oversight to scientific advice." },
-    "publications": { "intro": "These fictional research notes illustrate how an early-stage biotech team might explain its thinking. They describe no research findings." },
-    "news": { "intro": "Read sample announcements from the fictional Lumafern Bio team." },
-    "partners": { "intro": "These fictional organizations illustrate how Lumafern Bio might present research collaborations and investor relationships." }
+    "pipeline": {
+      "intro": "Two fictional discovery programs illustrate how Lumafern Bio might present its research questions and the stage of each program."
+    },
+    "team": {
+      "intro": "Meet the fictional people behind Lumafern Bio, from company leadership and board oversight to scientific advice."
+    },
+    "publications": {
+      "intro": "These fictional research notes illustrate how an early-stage biotech team might explain its thinking. They describe no research findings."
+    },
+    "news": {
+      "intro": "Read sample announcements from the fictional Lumafern Bio team."
+    },
+    "partners": {
+      "intro": "These fictional organizations illustrate how Lumafern Bio might present research collaborations and investor relationships."
+    }
   },
-  "legal": { "noticeEnabled": false, "termsEnabled": false },
-  "cookies": { "bannerEnabled": false, "policyEnabled": false }
+  "legal": {
+    "noticeEnabled": true,
+    "termsEnabled": true
+  },
+  "cookies": {
+    "bannerEnabled": true,
+    "policyEnabled": true
+  }
 }
