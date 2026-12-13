@@ -1,0 +1,15 @@
+settings:
+  content:
+    merge: true
+
+content:
+  - name: home
+    label: Home
+    type: file
+    path: src/content/home.json
+    operations: false
+    fields:
+      - name: heading
+        label: Heading
+        type: string
+        required: true
