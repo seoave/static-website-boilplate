@@ -1,0 +1,51 @@
+---
+import home from '../content/home.json';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={home.description} />
+    <title>{home.name}</title>
+  </head>
+  <body>
+    <header>
+      <p>{home.name}</p>
+      <p>{home.demoNotice}</p>
+    </header>
+    <main>
+      <h1>{home.heading}</h1>
+      <p>{home.description}</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    max-width: 64ch;
+    margin: 0 auto;
+    padding: 2rem 1.25rem;
+    background: #f5faf9;
+    color: #14313a;
+    font: 1rem / 1.6 system-ui, sans-serif;
+  }
+
+  header {
+    border-bottom: 1px solid #c4d9d5;
+  }
+
+  header p:first-child {
+    font-weight: 700;
+  }
+
+  main {
+    padding-block: 2rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height: 1.15;
+  }
+</style>
