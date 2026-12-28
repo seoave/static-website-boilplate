@@ -31,11 +31,11 @@
     }
   },
   "legal": {
-    "noticeEnabled": true,
-    "termsEnabled": true
+    "noticeEnabled": false,
+    "termsEnabled": false
   },
   "cookies": {
-    "bannerEnabled": true,
-    "policyEnabled": true
+    "bannerEnabled": false,
+    "policyEnabled": false
   }
 }
