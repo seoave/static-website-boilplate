@@ -58,6 +58,7 @@ const phoneLink = contact.phone?.replace(/[^\d+]/g, '');
   const form = document.querySelector<HTMLFormElement>('#contact-form')!;
   const button = form.querySelector<HTMLButtonElement>('button')!;
   const status = document.querySelector<HTMLElement>('#contact-status')!;
+  const spamCheckError = 'The spam check could not load. Reload to try again.';
   let widgetId: string;
   let submitting = false;
 
@@ -69,16 +70,19 @@ const phoneLink = contact.phone?.replace(/[^\d+]/g, '');
     while (!browser.turnstile && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    if (!browser.turnstile) throw new Error('The spam check could not load. Reload to try again.');
+    if (!browser.turnstile) throw new Error(spamCheckError);
 
     widgetId = browser.turnstile.render('#contact-spam-check', {
       sitekey: siteKey,
       size: form.clientWidth < 300 ? 'compact' : 'flexible',
-      callback: () => { button.disabled = submitting; },
+      callback: () => {
+        button.disabled = submitting;
+        if (status.textContent === spamCheckError) status.textContent = '';
+      },
       'expired-callback': () => { button.disabled = true; },
       'error-callback': () => {
         button.disabled = true;
-        status.textContent = 'The spam check could not load. Reload to try again.';
+        status.textContent = spamCheckError;
       },
     });
     status.textContent = '';

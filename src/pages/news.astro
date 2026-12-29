@@ -8,7 +8,7 @@ const section = settings.sections.news;
 const entries = (await getCollection('news'))
   .sort((a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id));
 const articles = await Promise.all(entries.map(async (entry) => {
-  if (!entry.body?.trim()) throw new Error(`News entry "${entry.id}" needs a body.`);
+  if (!entry.body?.trim()) console.warn(`[content] News entry "${entry.id}" has no text.`);
   return { ...entry, ...await render(entry) };
 }));
 ---
@@ -17,6 +17,7 @@ const articles = await Promise.all(entries.map(async (entry) => {
   <section class="frame page-section editorial">
     <SectionHeading title="News" intro={section?.intro} />
     <div class="entries">
+      {articles.length === 0 && <p class="empty-message">No news to show yet.</p>}
       {articles.map(({ id, data, Content }) => (
         <article id={id} class="news-entry">
           <details>
@@ -33,7 +34,7 @@ const articles = await Promise.all(entries.map(async (entry) => {
   </section>
   <script>
     function openLinkedStory() {
-      const story = document.getElementById(location.hash.slice(1));
+      const story = document.getElementById(decodeURIComponent(location.hash.slice(1)));
       const details = story?.querySelector('details');
       if (details) details.open = true;
     }

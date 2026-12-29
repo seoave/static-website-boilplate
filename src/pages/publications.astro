@@ -13,6 +13,7 @@ const notes = (await getCollection('publications')).map(({ data }) => data)
   <section class="frame page-section editorial">
     <SectionHeading title="Publications" intro={section?.intro} />
     <div class="entries">
+      {notes.length === 0 && <p class="empty-message">No publications to show yet.</p>}
       {notes.map(({ title, authors, year, journal, summary, doi, url }) => {
         const link = doi ? `https://doi.org/${encodeURIComponent(doi).replace(/%2F/g, '/')}` : url;
         return <article>

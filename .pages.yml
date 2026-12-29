@@ -6,6 +6,7 @@ media:
   input: public/images
   output: /images
   extensions: [avif, jpg, jpeg, png, webp]
+  rename: safe
 
 components:
   picture:
@@ -26,9 +27,9 @@ content:
     path: src/content/settings.json
     operations: false
     fields:
-      - { name: name, label: Company name, type: string, required: true }
-      - { name: demoNotice, label: Demo notice, type: string, required: true }
-      - { name: siteUrl, label: Canonical site URL, type: string, required: true }
+      - { name: name, label: Company name, type: string, required: true, pattern: &filled { regex: '\S', message: Enter some text } }
+      - { name: demoNotice, label: Demo notice, type: string, required: true, pattern: *filled }
+      - { name: siteUrl, label: Canonical site URL, type: string, required: true, pattern: &url { regex: '^https?://[\w-]+(\.[\w-]+)+(:\d+)?([/?#]\S*)?$', message: 'Enter a full address that starts with https://' } }
       - name: language
         label: Language
         type: select
@@ -39,18 +40,18 @@ content:
         label: Brand colors
         type: object
         fields:
-          - { name: primary, label: Primary hex color, type: string }
-          - { name: accent, label: Accent hex color, type: string }
-          - { name: background, label: Background hex color, type: string }
-          - { name: text, label: Text hex color, type: string }
+          - { name: primary, label: Primary hex color, type: string, pattern: &color { regex: '^#([0-9a-fA-F]{3}){1,2}$', message: 'Use a hex color such as #15574D' } }
+          - { name: accent, label: Accent hex color, type: string, pattern: *color }
+          - { name: background, label: Background hex color, type: string, pattern: *color }
+          - { name: text, label: Text hex color, type: string, pattern: *color }
       - name: socialLinks
         label: Social links
         type: object
         list: true
         fields:
-          - { name: label, label: Label, type: string, required: true }
-          - { name: url, label: URL, type: string, required: true }
-      - { name: defaultSeoDescription, label: Default SEO description, type: text, required: true }
+          - { name: label, label: Label, type: string, required: true, pattern: *filled }
+          - { name: url, label: URL, type: string, required: true, pattern: *url }
+      - { name: defaultSeoDescription, label: Default SEO description, type: text, required: true, pattern: *filled }
       - { name: shareImage, label: Sharing image, component: picture }
       - name: sections
         label: Section introductions and SEO
@@ -65,14 +66,14 @@ content:
         label: Legal pages
         type: object
         fields:
-          - { name: noticeEnabled, label: Publish Legal Notice, type: boolean, default: false }
-          - { name: termsEnabled, label: Publish Terms, type: boolean, default: false }
+          - { name: noticeEnabled, label: Publish Legal Notice, type: boolean, default: false, description: 'The page appears only when its text is filled in under Legal.' }
+          - { name: termsEnabled, label: Publish Terms, type: boolean, default: false, description: 'The page appears only when its text is filled in under Legal.' }
       - name: cookies
         label: Cookies
         type: object
         fields:
-          - { name: bannerEnabled, label: Show cookie banner, type: boolean, default: false }
-          - { name: policyEnabled, label: Publish Cookie Policy, type: boolean, default: false }
+          - { name: bannerEnabled, label: Show cookie banner, type: boolean, default: false, description: 'Also publishes the Cookie Policy, even if its own switch is off.' }
+          - { name: policyEnabled, label: Publish Cookie Policy, type: boolean, default: false, description: 'The page appears only when its text is filled in under Legal.' }
 
   - name: home
     label: Home
@@ -80,10 +81,10 @@ content:
     path: src/content/home.json
     operations: false
     fields:
-      - { name: heading, label: Heading, type: string, required: true }
-      - { name: headingEmphasis, label: Italic words at the end of the heading, type: string }
-      - { name: description, label: Introduction, type: text, required: true }
-      - { name: mission, label: Mission, type: text, required: true }
+      - { name: heading, label: Heading, type: string, required: true, pattern: *filled }
+      - { name: headingEmphasis, label: Italic words (exactly as in the heading), type: string }
+      - { name: description, label: Introduction, type: text, required: true, pattern: *filled }
+      - { name: mission, label: Mission, type: text, required: true, pattern: *filled }
       - { name: heroImage, label: Hero illustration, component: picture }
       - { name: heroCaption, label: Illustration caption, type: string }
       - name: metrics
@@ -101,7 +102,7 @@ content:
                 - { value: pipeline, label: Pipeline }
                 - { value: team, label: Team }
                 - { value: publications, label: Publications }
-          - { name: label, label: Label, type: string, required: true }
+          - { name: label, label: Label, type: string, required: true, pattern: *filled }
 
   - name: pipeline
     label: Pipeline
@@ -112,8 +113,8 @@ content:
     subfolders: false
     view: { fields: [code, name, stage] }
     fields:
-      - { name: code, label: Program code, type: string, required: true }
-      - { name: name, label: Name, type: string, required: true }
+      - { name: code, label: Program code, type: string, required: true, pattern: *filled }
+      - { name: name, label: Name, type: string, required: true, pattern: *filled }
       - { name: indication, label: Research focus, type: string }
       - { name: modality, label: Program type, type: string }
       - name: stage
@@ -127,7 +128,7 @@ content:
             - { value: phase-1, label: Phase 1 }
             - { value: phase-2, label: Phase 2 }
             - { value: phase-3, label: Phase 3 }
-      - { name: description, label: Description, type: text, required: true }
+      - { name: description, label: Description, type: text, required: true, pattern: *filled }
       - { name: sortOrder, label: Sort order, type: number, options: { step: 1 } }
 
   - name: team
@@ -139,8 +140,8 @@ content:
     subfolders: false
     view: { fields: [name, role, group] }
     fields:
-      - { name: name, label: Name, type: string, required: true }
-      - { name: role, label: Role, type: string, required: true }
+      - { name: name, label: Name, type: string, required: true, pattern: *filled }
+      - { name: role, label: Role, type: string, required: true, pattern: *filled }
       - name: group
         label: Group
         type: select
@@ -150,9 +151,9 @@ content:
             - { value: leadership, label: Leadership }
             - { value: board, label: Board }
             - { value: scientific-advisors, label: Scientific Advisors }
-      - { name: bio, label: Biography, type: text, required: true }
+      - { name: bio, label: Biography, type: text, required: true, pattern: *filled }
       - { name: photo, label: Portrait, component: picture }
-      - { name: linkedinUrl, label: LinkedIn URL, type: string }
+      - { name: linkedinUrl, label: LinkedIn URL, type: string, pattern: *url }
       - { name: sortOrder, label: Sort order, type: number, options: { step: 1 } }
 
   - name: publications
@@ -164,13 +165,13 @@ content:
     subfolders: false
     view: { fields: [title, year] }
     fields:
-      - { name: title, label: Title, type: string, required: true }
-      - { name: authors, label: Authors, type: string, required: true, list: { min: 1 } }
+      - { name: title, label: Title, type: string, required: true, pattern: *filled }
+      - { name: authors, label: Authors, type: string, required: true, list: { min: 1 }, pattern: *filled }
       - { name: year, label: Year, type: number, required: true, options: { min: 1000, max: 9999, step: 1 } }
       - { name: journal, label: Journal, type: string }
       - { name: summary, label: Summary, type: text }
-      - { name: doi, label: DOI, type: string }
-      - { name: url, label: Publication URL, type: string }
+      - { name: doi, label: DOI, type: string, pattern: { regex: '^(https?://(dx\.)?doi\.org/)?10\.\d{4,9}/\S+$', message: 'Use the form 10.1234/example' } }
+      - { name: url, label: Publication URL, type: string, pattern: *url }
 
   - name: news
     label: News
@@ -182,7 +183,7 @@ content:
     operations: { rename: false }
     view: { fields: [title, date, type] }
     fields:
-      - { name: title, label: Title, type: string, required: true }
+      - { name: title, label: Title, type: string, required: true, pattern: *filled }
       - { name: date, label: Date, type: date, required: true, options: { format: yyyy-MM-dd } }
       - name: type
         label: Type
@@ -204,7 +205,7 @@ content:
     subfolders: false
     view: { fields: [name, type] }
     fields:
-      - { name: name, label: Name, type: string, required: true }
+      - { name: name, label: Name, type: string, required: true, pattern: *filled }
       - name: type
         label: Relationship
         type: select
@@ -214,7 +215,7 @@ content:
             - { value: partner, label: Research partner }
             - { value: investor, label: Investor }
       - { name: logo, label: Wordmark, component: picture }
-      - { name: url, label: Website URL, type: string }
+      - { name: url, label: Website URL, type: string, pattern: *url }
       - { name: sortOrder, label: Sort order, type: number, options: { step: 1 } }
 
   - name: contact
@@ -223,24 +224,24 @@ content:
     path: src/content/contact.json
     operations: false
     fields:
-      - { name: heading, label: Heading, type: string, required: true }
-      - { name: intro, label: Introduction, type: text, required: true }
+      - { name: heading, label: Heading, type: string, required: true, pattern: *filled }
+      - { name: intro, label: Introduction, type: text, required: true, pattern: *filled }
       - name: publicEmails
         label: Public email addresses
         type: object
         list: true
         fields:
-          - { name: label, label: Label, type: string, required: true }
-          - { name: email, label: Email address, type: string, required: true }
+          - { name: label, label: Label, type: string, required: true, pattern: *filled }
+          - { name: email, label: Email address, type: string, required: true, pattern: { regex: '^[^\s@]+@[^\s@]+\.[^\s@]+$', message: Enter a valid email address } }
       - { name: phone, label: Public phone number, type: string }
       - name: addresses
         label: Public addresses
         type: object
         list: true
         fields:
-          - { name: label, label: Label, type: string, required: true }
-          - { name: address, label: Address, type: text, required: true }
-          - { name: mapUrl, label: Map URL, type: string }
+          - { name: label, label: Label, type: string, required: true, pattern: *filled }
+          - { name: address, label: Address, type: text, required: true, pattern: *filled }
+          - { name: mapUrl, label: Map URL, type: string, pattern: *url }
 
   - name: legal
     label: Legal
@@ -252,7 +253,7 @@ content:
         path: src/content/legal/privacy.md
         operations: false
         fields:
-          - { name: title, label: Title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true, pattern: *filled }
           - { name: description, label: SEO description, type: text }
           - { name: updatedOn, label: Last updated, type: date, default: '', options: { format: yyyy-MM-dd } }
           - { name: body, label: Draft text, type: rich-text, required: true }
@@ -262,7 +263,7 @@ content:
         path: src/content/legal/notice.md
         operations: { delete: false }
         fields:
-          - { name: title, label: Title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true, pattern: *filled }
           - { name: description, label: SEO description, type: text }
           - { name: updatedOn, label: Last updated, type: date, default: '', options: { format: yyyy-MM-dd } }
           - { name: body, label: Draft text, type: rich-text, required: true }
@@ -272,7 +273,7 @@ content:
         path: src/content/legal/cookies.md
         operations: { delete: false }
         fields:
-          - { name: title, label: Title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true, pattern: *filled }
           - { name: description, label: SEO description, type: text }
           - { name: updatedOn, label: Last updated, type: date, default: '', options: { format: yyyy-MM-dd } }
           - { name: body, label: Draft text, type: rich-text, required: true }
@@ -282,7 +283,7 @@ content:
         path: src/content/legal/terms.md
         operations: { delete: false }
         fields:
-          - { name: title, label: Title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true, pattern: *filled }
           - { name: description, label: SEO description, type: text }
           - { name: updatedOn, label: Last updated, type: date, default: '', options: { format: yyyy-MM-dd } }
           - { name: body, label: Draft text, type: rich-text, required: true }

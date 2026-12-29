@@ -7,8 +7,9 @@ const metrics = await Promise.all(home.metrics.map(async ({ source, label }) => 
   label,
   count: (await getCollection(source)).length,
 })));
-const emphasis = home.headingEmphasis && home.heading.endsWith(` ${home.headingEmphasis}`)
-  ? home.headingEmphasis : undefined;
+const { heading, headingEmphasis: emphasis = '' } = home;
+const start = emphasis ? heading.lastIndexOf(emphasis) : -1;
+if (emphasis && start < 0) console.warn(`[content] Home: the italic words "${emphasis}" are not in the heading.`);
 ---
 
 <SiteLayout description={home.description} homePage>
@@ -16,7 +17,7 @@ const emphasis = home.headingEmphasis && home.heading.endsWith(` ${home.headingE
     <div class="hero-copy">
       <p class="demo-notice">{settings.demoNotice}</p>
       <h1 id="hero-title">
-        {emphasis ? <>{home.heading.slice(0, -(emphasis.length + 1))} <em>{emphasis}</em></> : home.heading}
+        {start < 0 ? heading : <>{heading.slice(0, start)}<em>{emphasis}</em>{heading.slice(start + emphasis.length)}</>}
       </h1>
       <p class="hero-description">{home.description}</p>
       <div class="hero-actions">

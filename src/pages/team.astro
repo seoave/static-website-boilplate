@@ -15,6 +15,7 @@ const people = (await getCollection('team')).map(({ data }) => data).sort((a, b)
   <section class="team-section">
     <div class="frame page-section">
       <SectionHeading title="Team" intro={section?.intro} />
+      {people.length === 0 && <p class="empty-message">No team profiles to show yet.</p>}
       <div class="people">
         {people.map(({ photo, name, group, role, bio, linkedinUrl }) => (
           <article>

@@ -14,6 +14,7 @@ const partners = (await getCollection('partners')).map(({ data }) => data).sort(
 <SiteLayout title="Partners" description={section?.seoDescription ?? section?.intro}>
   <section class="frame page-section editorial">
     <SectionHeading title="Partners" intro={section?.intro} />
+    {partners.length === 0 && <p class="empty-message">No partners to show yet.</p>}
     <div class="two-column partner-list">
       {partners.map(({ name, type, logo, url }) => (
         <article>
